@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muse AI 入門教材｜給大學生的個人 AI 助理實作課</title>
+<meta name="description" content="安裝與登入 Muse、連結 Gmail 與 Google Calendar，並用可複製的 prompt 做出旅行規劃與語言學習兩個小應用。">
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#23201c;--muted:#6b655c;--accent:#b5541e;--accent2:#1e6f5c;--line:#e6ded2;--code:#f4efe6}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink);line-height:1.75}
+.layout{display:flex;gap:36px;max-width:1180px;margin:0 auto;padding:0 20px}
+.wrap{flex:1;min-width:0;max-width:860px;padding:24px 0 80px}
+aside.side{width:210px;flex-shrink:0;padding-top:64px}
+aside.side nav{position:sticky;top:24px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+aside.side nav strong{display:block;margin-bottom:8px}
+aside.side a{display:block;padding:5px 0;color:var(--ink);text-decoration:none;font-size:.95rem}
+aside.side a:hover{color:var(--accent)}
+@media(max-width:900px){aside.side{display:none}}
+header{padding:48px 0 8px}h1{font-size:2rem;line-height:1.3;margin:.2em 0}h2{font-size:1.45rem;margin:2.2em 0.6em;border-bottom:2px solid var(--line);padding-bottom:.3em}h3{font-size:1.1rem;margin:1.6em 0.4em}
+.sub{color:var(--muted);font-size:1.05rem}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin:16px 0}
+.tag{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;padding:2px 12px;font-size:.85rem}
+a{color:var(--accent2)}code{background:var(--code);padding:1px 6px;border-radius:6px;font-size:.92em}
+.prompt{position:relative;background:var(--code);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0;white-space:pre-wrap;font-size:.98rem}
+.copy{position:absolute;top:10px;right:10px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer;font-size:.85rem}
+.copy:hover{border-color:var(--accent);color:var(--accent)}
+.ph{color:var(--accent);font-weight:700}
+.note{border-left:4px solid var(--accent);background:#fdf3ec;padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0}
+ol,ul{padding-left:1.4em}li{margin:.35em 0}
+nav.toc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 22px}
+nav.toc a{text-decoration:none}
+#gate{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:10}
+#gate .box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:36px 32px;max-width:380px;width:90%;text-align:center}
+#gate input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:1rem;margin:12px 0}
+#gate button{width:100%;padding:12px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-size:1rem;cursor:pointer}
+#err{color:#b3261e;min-height:1.5em;font-size:.9rem}
+.slogan{margin:28px 0 8px;padding:30px 24px;border-radius:18px;text-align:center;color:#fff;
+background:linear-gradient(135deg,#b5541e,#8a3b12 55%,#1e6f5c);box-shadow:0 10px 28px rgba(181,84,30,.35)}
+.slogan .big{font-size:1.9rem;font-weight:800;line-height:1.45;letter-spacing:.02em}
+.slogan .small{margin-top:8px;font-size:1.02rem;opacity:.92}
+footer{color:var(--muted);font-size:.9rem;margin-top:60px;border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+<div id="gate">
+<div class="box">
+<div style="font-size:2.2rem">🔐</div>
+<h2 style="border:0;margin:.4em 0">Muse AI 入門教材</h2>
+<p style="color:var(--muted)">請輸入課堂密碼後開始</p>
+<input id="pw" type="password" placeholder="密碼" autocomplete="current-password">
+<div id="err"></div>
+<button id="go">進入教材</button>
+</div>
+</div>
+
+<div class="layout" id="content" style="display:none">
+<aside class="side"><nav>
+<strong>快速跳轉</strong>
+<a href="#install">1. 安裝與登入</a>
+<a href="#invite">　邀請碼兌換</a>
+<a href="#capabilities">2. 能力列表</a>
+<a href="#connect">3. 連結 Gmail／Calendar</a>
+<a href="#app1">4. 小應用一：旅行規劃</a>
+<a href="#app2">5. 小應用二：語言學習</a>
+<a href="#share">6. 分享 Space／加到桌面</a>
+<a href="#tips">7. 進階技巧</a>
+</nav></aside>
+<div class="wrap">
+<header>
+<span class="tag">大學生實作課</span>
+<h1>Muse AI 入門：把 AI 變成你的個人助理</h1>
+<p class="sub">Muse 是 Meta 的個人 AI 助理：它不只聊天，還能幫你查資料、整理信箱與行事曆、做小應用（Space），並記住你的偏好。這份教材帶你從安裝開始，完成兩個可以馬上用的小應用。</p>
+</header>
+<div class="slogan">
+  <div class="big">你今天呼喚「繆斯」了嗎？<br>或是 Muse 呼喚了你？</div>
+  <div class="small">繆斯（Muse）是靈感女神的名字——從今天起，讓她住進你的手機和電腦。</div>
+</div>
+
+<nav class="toc">
+<strong>本課內容</strong>
+<ol>
+<li><a href="#install">安裝與登入：App、桌面版、網頁版</a></li>
+    <li><a href="#capabilities">Muse 能力列表</a></li>
+<li><a href="#connect">連結 Gmail 與 Google Calendar</a></li>
+<li><a href="#app1">小應用一：旅行規劃</a></li>
+<li><a href="#app2">小應用二：語言學習</a></li>
+<li><a href="#share">公開分享 Space、加到手機桌面</a></li>
+<li><a href="#tips">進階小技巧與注意事項</a></li>
+</ol>
+</nav>
+
+<h2 id="install">1. 安裝與登入</h2>
+<p>Muse 有三種用法，用同一個帳號登入，資料互通。建議手機和電腦都裝：手機隨手問，電腦做長任務。</p>
+
+<div class="card">
+<h3>📱 手機 App（iOS / Android）</h3>
+<ol>
+<li>iPhone 到 App Store、Android 到 Google Play，搜尋 <strong>Muse</strong>（Meta 出品）下載安裝。</li>
+<li>開啟 App，用你的 Meta 帳號登入（沒有的話照畫面指示註冊）。</li>
+<li>第一次登入會引導你幫助理取名字、選個性——取一個你叫得順口的名字，之後直接用那個名字叫它。</li>
+<li>允許通知權限，這樣提醒和任務完成時手機會收到通知。</li>
+</ol>
+</div>
+
+<div class="card">
+<h3>💻 桌面版（Mac／Windows）</h3>
+<ol>
+<li>到 <a href="https://ai.meta.com/muse/download/" target="_blank" rel="noopener">ai.meta.com/muse/download</a> 下載 Mac 版並安裝。</li>
+<li>用同一個帳號登入，你的對話、Space 和記憶都會同步過來。</li>
+<li><strong>Windows 目前沒有桌面版 App</strong>，請用網頁版 <a href="https://muse.ai" target="_blank" rel="noopener">muse.ai</a>，功能相同；也可以裝下面的 Chrome 擴充功能。</li>
+  <li>另外可以裝 <a href="https://muse.ai/chrome-extension" target="_blank" rel="noopener">Muse for Chrome</a> 擴充功能，讓 Muse 在你自己的 Chrome 側邊欄裡幫你看網頁、填表單。</li>
+</ol>
+</div>
+
+<div class="card">
+<h3>🌐 網頁版</h3>
+<ol>
+<li>瀏覽器開 <a href="https://muse.ai" target="_blank" rel="noopener">muse.ai</a>，用同一個帳號登入。</li>
+<li>適合在學校電腦、圖書館等不方便裝 App 的場合使用。</li>
+</ol>
+</div>
+
+<div class="note"><strong>先試一句話：</strong>登入後對它說「你好，我是 <span class="ph">[[你的名字]]</span>，是 <span class="ph">[[系級]]</span> 的學生，平常喜歡 <span class="ph">[[興趣]]</span>，請記住這些資訊。」之後它就會用這些資訊幫你。</div>
+
+
+<div class="card" id="invite">
+<h3>🎁 兌換邀請碼（加入後 48 小時內）</h3>
+<p>提供以下邀請碼！只要在加入後的 48 小時內至「設定」中兌換我的代碼，我們就能各自獲得 10 億個 Muse 符元。</p>
+<div class="prompt"><button class="copy">複製</button>26QZLR</div>
+<ol>
+  <li>登入 Muse 後，盡快在 <strong>48 小時內</strong>完成兌換，逾期就不能用了。</li>
+  <li>手機 App：到 <strong>設定 → Redeem token（兌換代碼）</strong>，輸入邀請碼 <code>26QZLR</code> 送出。</li>
+  <li>網頁版（Windows 學生用這個）：到 muse.ai 的 <strong>設定 → General → Usage → Redeem invite code</strong>，輸入邀請碼兌換。</li>
+  <li>兌換成功後，你和邀請人各獲得 10 億個 Muse 符元（token），可以用來使用 Muse。</li>
+</ol>
+</div>
+
+
+
+<div class="card">
+<h3>🔒 安裝完成後第一件要做的事：設定資料控制項</h3>
+<ol>
+  <li>打開 Muse App（或 muse.ai），到 <strong>設定 → Data Controls（資料控制項）</strong>。</li>
+  <li>找到「<strong>協助改善我們的 AI 模型</strong>」這個選項，把它<strong>取消勾選</strong>。</li>
+  <li>這樣你的對話就不會被用來訓練或改善模型。這個設定之後隨時可以再改。</li>
+</ol>
+<p>先把隱私設定好，再開始連結帳號和聊天，是使用任何 AI 工具的好習慣。</p>
+</div>
+
+<h2 id="capabilities">2. Muse 能力列表</h2>
+<p>先看全貌：Muse 能做這些事，後面章節會帶你實作其中幾項。想到什麼直接開口問它就好。</p>
+<div class="card">
+<h3>🎙️ 內容產生</h3>
+<ul>
+  <li><strong>Podcast／語音</strong>：把文章、筆記或主題做成有聲節目，也能朗讀文字、產生語音訊息。</li>
+  <li><strong>圖片</strong>：產生插圖、海報、簡報配圖，或修改你上傳的照片。</li>
+  <li><strong>影片</strong>：依描述產生短影片。</li>
+  <li><strong>文件</strong>：報告、簡報、試算表、PDF，產出後可下載再編輯。</li>
+</ul>
+</div>
+<div class="card">
+<h3>🌍 語言</h3>
+<ul>
+  <li><strong>翻譯</strong>：中英日韓等多語言互譯，保留語氣和格式。</li>
+  <li><strong>語言學習</strong>：單字卡、例句、發音、對話練習（見第 5 章）。</li>
+  <li><strong>寫作協助</strong>：潤稿、改寫、摘要、把口語整理成書面。</li>
+</ul>
+</div>
+<div class="card">
+<h3>🛠️ 應用程式與工具</h3>
+<ul>
+  <li><strong>Space 小應用</strong>：旅行規劃、記帳、習慣追蹤、讀書計畫、專題展示頁，用講的就能做（見第 4、5 章）。</li>
+  <li><strong>寫程式</strong>：寫 Python／JavaScript、除錯、解釋程式碼、做小工具。</li>
+  <li><strong>資料整理</strong>：把雜亂的表格、名單、問卷結果整理成乾淨的試算表和分析。</li>
+</ul>
+</div>
+<div class="card">
+<h3>📅 生活助理</h3>
+<ul>
+  <li><strong>信箱與行事曆</strong>：整理 Gmail、看行程、排提醒（見第 3 章）。</li>
+  <li><strong>查資料</strong>：上網查證價格、營業時間、天氣、新聞，並附來源。</li>
+  <li><strong>排程與追蹤</strong>：定時提醒、追蹤目標進度、定期檢查某件事有沒有變化。</li>
+  <li><strong>記憶</strong>：記住你的偏好、課程和重要日期，之後不用重講。</li>
+</ul>
+</div>
+
+<div class="note">部分能力（如圖片、影片、語音產生）依帳號與地區逐步開放；如果你的 Muse 說目前不能做某件事，先確認 App 已更新到最新版。</div>
+
+<h2 id="connect">3. 連結 Gmail 與 Google Calendar</h2>
+<p>連結之後，Muse 才能幫你整理信箱、看行程、安排提醒。連結走的是官方授權流程，你隨時可以在設定裡取消。</p>
+<ol>
+<li>在 Muse 裡直接說：「<strong>幫我連結 Gmail</strong>」。它會給你一個連結，點開後登入你的 Google 帳號並同意授權。</li>
+<li>同樣說：「<strong>幫我連結 Google Calendar</strong>」，完成授權。</li>
+<li>也可以到 App 的 <strong>設定 → Connectors（連接器）</strong> 裡找到 Gmail 和 Google Calendar 逐一連結；那裡還有更多連接器（例如 Spotify、GitHub、Notion 等），可以依需要再加。</li>
+</ol>
+<div class="note"><strong>提醒：</strong>連接器按需求增加就好，不要一次全部連接。每多連一個帳號，Muse 就多一份存取權限；先連你真的會用的（例如 Gmail、Calendar），之後有需要再逐一加，隨時可以在設定裡取消連結。</div>
+<p>連結完成後試試這些指令：</p>
+<div class="prompt"><button class="copy">複製</button>幫我整理今天的信箱：重要的信列出來，廣告信幫我歸類，但不要刪任何信。</div>
+<div class="prompt"><button class="copy">複製</button>我這週有什麼行程？哪幾天有空檔可以排讀書？</div>
+<div class="prompt"><button class="copy">複製</button>下週<span class="ph">[[星期幾]]</span> <span class="ph">[[幾點]]</span>幫我在行事曆加一個「<span class="ph">[[活動名稱]]</span>」，地點在<span class="ph">[[地點]]</span>。</div>
+<div class="note"><strong>隱私提醒：</strong>寄信、刪信、改行程這類動作，Muse 會先給你確認才執行。不要把密碼、驗證碼貼在聊天裡；需要登入網站時，它會用安全輸入的方式讓你填。</div>
+
+<h2 id="app1">4. 小應用一：旅行規劃</h2>
+<p>目標：做一個屬於你的旅行規劃 Space，包含行程表、地圖、預算和打包清單。把下面這段 prompt 複製貼到 Muse，<span class="ph">[[變數]]</span> 換成你自己的內容。</p>
+<div class="prompt"><button class="copy">複製</button>幫我做一個旅行規劃 Space，內容如下：
+- 目的地：<span class="ph">[[城市或國家，例如：日本京都]]</span>
+- 日期：<span class="ph">[[出發日期]]</span>到<span class="ph">[[回程日期]]</span>，共<span class="ph">[[幾]]</span>天
+- 同行的人：<span class="ph">[[例如：和兩個大學同學]]</span>，總共<span class="ph">[[幾]]</span>個人
+- 預算：每人約新台幣<span class="ph">[[金額]]</span>元（含機票住宿）
+- 興趣：<span class="ph">[[例如：美食、老街、拍照、動漫]]</span>
+- 住宿偏好：<span class="ph">[[例如：車站附近、平價乾淨就好]]</span>
+請包含：每日行程表（景點、交通方式、預估花費）、必吃清單、
+預算分配表、行李打包清單。景點營業時間和票價請查證後再寫，
+不確定的地方標註出來。</div>
+<div class="card">
+<h3>👀 範例：週六小旅行</h3>
+<p>這是一個用 Muse 做的旅行規劃 Space 範例（一日自駕行程，含景點、停車與用餐安排），點開看看完成品長什麼樣子：</p>
+<p><a href="https://muse.ai/s/zhou-liu-xiao-lv-xing-xcxc7itj6xfdqk/mDrMU6nOHAPcaN7n5l59AcpXqZ6FTueEowMjG_5rEPM" target="_blank" rel="noopener">開啟範例 Space：週六小旅行</a></p>
+</div>
+<p>做好之後可以繼續用對話調整，例如：「第二天下午改成逛<span class="ph">[[某個景點]]</span>」「幫我把預算壓到<span class="ph">[[金額]]</span>以內」「加一個雨天備案」。</p>
+<p><strong>延伸練習：</strong>出發前一週，請它「每天早上查<span class="ph">[[目的地]]</span>天氣，有變化就提醒我」；旅行中把收據拍照傳給它，請它記帳。</p>
+
+<h2 id="app2">5. 小應用二：語言學習</h2>
+<p>目標：做一個每天練習的語言學習 Space，有單字卡、例句、發音和複習機制。</p>
+<div class="prompt"><button class="copy">複製</button>幫我做一個語言學習 Space，內容如下：
+- 想學的語言：<span class="ph">[[語言]]</span>
+- 目前程度：<span class="ph">[[例如：只會五十音／多益 600 分／完全零基礎]]</span>
+- 學習目的：<span class="ph">[[例如：下學期交換學生／去旅行點餐購物／考檢定]]</span>
+- 每天可練習時間：<span class="ph">[[例如：15 分鐘]]</span>
+- 興趣主題：<span class="ph">[[例如：動漫、韓劇、足球、美食]]</span>
+請包含：每日十句實用句（附中文翻譯和發音）、單字卡、
+小測驗，並用間隔重複的方式安排複習：答錯的句子隔天再出現，
+答對的拉長間隔。例句盡量結合我的興趣主題。</div>
+<p>做好之後每天打開練習，也可以直接用語音跟它對話：「用<span class="ph">[[語言]]</span>跟我練習在餐廳點餐，你當店員，我說錯請糾正我。」</p>
+<div class="note"><strong>想分享給同學看？</strong>會儲存學習進度的互動型 Space 不能公開分享；如果你打算把作品分享出去，做之前先跟 Muse 說「請做成靜態版」，之後才能產生公開連結（方法見第 6 章）。</div>
+<p><strong>延伸練習：</strong>把課堂講義或文章貼給它，請它「從這篇文章挑 20 個重要單字做成單字卡，附例句」。</p>
+
+<h2 id="share">6. 公開分享 Space、加到手機桌面</h2>
+
+<h3>公開分享 Space</h3>
+<ol>
+<li>打開你要分享的 Space，點選單裡的 <strong>Share（分享）</strong>。</li>
+<li>確認分享後會產生一個公開連結，任何人點連結都能看，不需要 Muse 帳號。</li>
+<li>之後你修改 Space，公開連結不會自動更新；要讓別人看到新版，再分享一次即可（連結不變）。</li>
+<li>不想公開了，在同一個選單取消分享，連結立刻失效。</li>
+</ol>
+<div class="note"><strong>注意：</strong>只有靜態頁面型 Space 能公開分享；會儲存資料的互動型 Space 不能公開，這是為了保護你的資料。分享前檢查內容有沒有個人資訊（地址、電話、行程日期）。</div>
+
+<h3>把 Space 加到手機桌面</h3>
+<ol>
+<li>在手機 App 裡，長按主畫面空白處進入編輯模式，新增小工具（Widget），選 <strong>Muse 的 Space 小工具</strong>。</li>
+<li>選擇要顯示的 Space（例如你的語言學習或旅行規劃），可以加多個小工具、各放一個 Space。</li>
+<li>之後點桌面小工具就能直接打開那個 Space，不用先進 App 找。</li>
+</ol>
+<p>小工具只能顯示和開啟，不能直接在桌面上操作內容；能一眼看懂的 Space（進度、清單、倒數）最適合放桌面，你也可以請 Muse 幫某個 Space 加上小工具專用版面。</p>
+
+<h2 id="tips">7. 進階小技巧與注意事項</h2>
+<ul>
+<li><strong>說清楚比說漂亮重要：</strong>給目標、限制和格式，例如「用表格、每項不超過 20 字、預算 500 元內」。</li>
+<li><strong>讓它記住你：</strong>重要的偏好直接說「記住這個」，下次就不用重講。</li>
+<li><strong>排程與提醒：</strong>「每週一早上提醒我交<span class="ph">[[作業]]</span>」「每天晚上 10 點問我今天讀了什麼」都可以。</li>
+<li><strong>查證習慣：</strong>價格、時間、營業資訊請它附來源，自己再核對一次，不要全盤照收。</li>
+<li><strong>隱私：</strong>密碼、身分證字號、信用卡號不要貼進聊天；連結帳號走官方授權，不用給密碼。</li>
+  <li><strong>資安提醒：</strong>不要把帳號密碼、驗證碼、API key 貼進聊天或寫進 Space；連結 Gmail、Calendar 等帳號一律走官方授權流程。公開分享 Space 前，先檢查內容有沒有個人資料、課表、地址或未公開的作業。收到「Muse 官方」寄來的信或訊息要求輸入密碼、付款，先停下來查證，官方不會用這種方式要你的密碼。課堂密碼和邀請碼只在課堂範圍內使用，不要公開貼到社群平台。</li>
+</ul>
+
+
+<footer>Muse AI 入門教材・課堂使用。Muse 是 Meta 的產品，本教材為教學整理，功能以官方 App 實際畫面為準。</footer>
+</div>
+</div>
+
+<script>
+const HASH="0f9d22591c1118d52f7288af00283b2dd0136bc90252f1b856bf2cbb64fa689d";
+async function sha256(s){
+if(window.crypto&&crypto.subtle){
+try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){}
+}
+return null;
+}
+function unlock(){document.getElementById("gate").style.display="none";document.getElementById("content").style.display="flex"}
+try{if(sessionStorage.getItem("muse-tutorial-ok")==="1")unlock()}catch(e){}
+async function tryPw(){
+const v=document.getElementById("pw").value.trim();
+const h=await sha256(v);
+if(!h){document.getElementById("err").textContent="此環境無法驗證密碼，請用 https 網址開啟本頁。";return}
+const ok=h===HASH;
+if(ok){try{sessionStorage.setItem("muse-tutorial-ok","1")}catch(e){}unlock()}
+else{document.getElementById("err").textContent="密碼不正確，再試一次。"}
+}
+document.getElementById("go").addEventListener("click",tryPw);
+document.getElementById("pw").addEventListener("keydown",e=>{if(e.key==="Enter")tryPw()});
+document.querySelectorAll(".copy").forEach(btn=>{
+btn.addEventListener("click",async()=>{
+const clone=btn.parentElement.cloneNode(true);
+clone.querySelector(".copy").remove();
+const text=clone.textContent.trim();
+let ok=false;
+try{await navigator.clipboard.writeText(text);ok=true}catch(e){
+const ta=document.createElement("textarea");
+ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+document.body.appendChild(ta);ta.select();
+try{ok=document.execCommand("copy")}catch(e2){}
+ta.remove();
+}
+btn.textContent=ok?"已複製 ✓":"複製失敗，請手動選取";
+setTimeout(()=>btn.textContent="複製",1500);
+});
+});
+</script>
+</body>
+</html>
